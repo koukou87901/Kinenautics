@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+run-server/
+out/
+.idea/
+*.iml
+.vscode/
+libs/

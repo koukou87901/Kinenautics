@@ -1,0 +1,100 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+group = project.mod_group
+version = project.mod_version
+base.archivesName = "${project.mod_id}-neoforge-${project.minecraft_version}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+}
+
+neoForge {
+    version = project.neo_version
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+    runs {
+        client { client() }
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+// Create, Sable, Simulated and Create Aeronautics are not on a public maven in a form
+// that can be compiled against (their libraries are nested jar-in-jar), so they are
+// read from libs/. Fill libs/ once with:  ./gradlew importLibs -Pmods_dir=<your mods folder>
+// libs/ is git-ignored: these jars are not ours to redistribute.
+def requiredLibs = ['create-1.21.1-', 'flywheel-', 'ponder-', 'Registrate-', 'sable-neoforge-', 'sable-companion-', 'veil-', 'simulated-', 'aeronautics-']
+
+dependencies {
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+}
+
+tasks.register('importLibs') {
+    group = 'kinenautics'
+    description = 'Copies the compile-time mod jars (and their nested jars) from a mods folder into libs/.'
+    doLast {
+        def modsDir = project.findProperty('mods_dir')
+        if (!modsDir) throw new GradleException('Set mods_dir, e.g. ./gradlew importLibs -Pmods_dir="C:/path/to/.minecraft/mods"')
+        def src = file(modsDir)
+        if (!src.isDirectory()) throw new GradleException("Not a folder: ${src}")
+        def libs = file('libs')
+        libs.mkdirs()
+        def wanted = { String name -> requiredLibs.any { name.startsWith(it) || name.contains('.' + it) } }
+        def copyNested
+        copyNested = { File jar ->
+            def zip = new java.util.zip.ZipFile(jar)
+            try {
+                zip.entries().findAll { it.name.startsWith('META-INF/jarjar/') && it.name.endsWith('.jar') }.each { entry ->
+                    def nestedName = entry.name.substring('META-INF/jarjar/'.length())
+                    if (wanted(nestedName)) {
+                        def out = new File(libs, nestedName)
+                        zip.getInputStream(entry).withStream { input -> out.bytes = input.bytes }
+                        println "  nested ${nestedName}"
+                        copyNested(out)
+                    }
+                }
+            } finally {
+                zip.close()
+            }
+        }
+        src.listFiles().findAll { it.name.endsWith('.jar') && (wanted(it.name) || it.name.startsWith('create-aeronautics-bundled-')) }.each { jar ->
+            if (!jar.name.startsWith('create-aeronautics-bundled-')) {
+                new File(libs, jar.name).bytes = jar.bytes
+                println "copied ${jar.name}"
+            }
+            copyNested(jar)
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    doFirst {
+        def names = file('libs').listFiles()?.collect { it.name } ?: []
+        def missing = requiredLibs.findAll { prefix -> !names.any { it.startsWith(prefix) || it.contains('.' + prefix) } }
+        if (missing) throw new GradleException("libs/ is missing ${missing}. Run: ./gradlew importLibs -Pmods_dir=<mods folder>")
+    }
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def props = [mod_id: project.mod_id, mod_name: project.mod_name, mod_version: project.mod_version, neo_version: project.neo_version]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
