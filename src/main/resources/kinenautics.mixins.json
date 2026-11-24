@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.koukou87901.kinenautics.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RopePhysicsObjectMixin"
+  ],
+  "client": [
+    "RopeStrandRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
