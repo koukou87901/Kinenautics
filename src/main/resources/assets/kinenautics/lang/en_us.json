@@ -1,1 +1,14 @@
-{ }
+{
+  "itemGroup.kinenautics": "Create: Kinenautics",
+  "block.kinenautics.rope_anchor": "Rope Anchor",
+  "block.kinenautics.rope_guide": "Rope Guide",
+  "message.kinenautics.rope.start_on_anchor": "Start the rope at a Rope Anchor",
+  "message.kinenautics.rope.node_in_use": "A rope already runs through this block",
+  "message.kinenautics.rope.click_a_node": "Click a Rope Guide to route through it, any block to lay the rope over it, or a Rope Anchor to finish. Sneak-click to undo",
+  "message.kinenautics.rope.already_on_route": "The rope already runs through this block",
+  "message.kinenautics.rope.too_far": "Too far from the last point",
+  "message.kinenautics.rope.not_enough_rope": "This rope needs %s rope couplings",
+  "message.kinenautics.rope.cannot_build": "Could not tie the rope here",
+  "message.kinenautics.rope.blocked": "Blocks are in the way",
+  "message.kinenautics.rope.too_many_points": "This rope has too many points"
+}

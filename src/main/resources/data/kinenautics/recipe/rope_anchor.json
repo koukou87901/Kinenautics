@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [" I ", " A ", "SSS"],
+  "key": {
+    "I": { "item": "minecraft:iron_nugget" },
+    "A": { "item": "create:andesite_alloy" },
+    "S": { "item": "minecraft:smooth_stone_slab" }
+  },
+  "result": { "id": "kinenautics:rope_anchor", "count": 2 }
+}

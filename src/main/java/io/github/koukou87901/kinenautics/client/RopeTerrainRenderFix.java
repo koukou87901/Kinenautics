@@ -1,5 +1,10 @@
 package io.github.koukou87901.kinenautics.client;
 
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.RopeStrandRenderer.RopeRenderPoint;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
@@ -14,7 +19,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
 /**
- * Keeps drawn ropes out of terrain.
+ * Keeps drawn ropes out of terrain and out of sub-level blocks.
  * <p>
  * Simulated's rope physics only collides at its points, which sit one block apart, so a straight segment
  * between two points can cut through a block edge, and the rope is drawn thicker than its collider.
@@ -46,7 +51,7 @@ public final class RopeTerrainRenderFix {
         boolean moved = false;
         for (int i = 0; i < count; i++) {
             Vector3d p = new Vector3d(input.get(i).position());
-            if (i != 0 && i != count - 1 && pushOut(level, p, startBlock, endBlock)) {
+            if (i != 0 && i != count - 1 && pushOutAll(level, p, first, last, startBlock, endBlock)) {
                 moved = true;
             }
             positions.add(p);
@@ -65,7 +70,7 @@ public final class RopeTerrainRenderFix {
             for (double t : SAMPLES) {
                 a.lerp(b, t, sample);
                 Vector3d pushed = new Vector3d(sample);
-                if (pushOut(level, pushed, startBlock, endBlock)) {
+                if (pushOutAll(level, pushed, first, last, startBlock, endBlock)) {
                     result.add(pushed);
                     inserted++;
                 }
@@ -79,7 +84,7 @@ public final class RopeTerrainRenderFix {
     }
 
     /** Same orientation rule as Simulated's renderer: segment direction from +Y, or from -Y (flipped) when pointing down. */
-    private static ObjectArrayList<RopeRenderPoint> withOrientations(List<Vector3d> positions, Quaternionf lastOrientation) {
+    public static ObjectArrayList<RopeRenderPoint> withOrientations(List<Vector3d> positions, Quaternionf lastOrientation) {
         ObjectArrayList<RopeRenderPoint> out = new ObjectArrayList<>(positions.size());
         Quaternionf running = new Quaternionf(lastOrientation);
         Vector3d dir = new Vector3d();
@@ -100,6 +105,28 @@ public final class RopeTerrainRenderFix {
             out.add(new RopeRenderPoint(new Quaternionf(running), positions.get(i)));
         }
         return out;
+    }
+
+    /**
+     * Pushes a world-space point out of world blocks and out of the blocks of nearby sub-levels (checked in each
+     * sub-level's plot space at its render pose). The blocks holding the rope ends are skipped in every space.
+     */
+    private static boolean pushOutAll(ClientLevel level, Vector3d p, Vector3d first, Vector3d last, BlockPos startBlock, BlockPos endBlock) {
+        boolean moved = pushOut(level, p, startBlock, endBlock);
+        double r = RADIUS + 0.5;
+        for (SubLevel subLevel : Sable.HELPER.getAllIntersecting(level,
+                new BoundingBox3d(p.x - r, p.y - r, p.z - r, p.x + r, p.y + r, p.z + r))) {
+            Pose3dc pose = subLevel instanceof ClientSubLevel client ? client.renderPose() : subLevel.logicalPose();
+            Vector3d local = pose.transformPositionInverse(p, new Vector3d());
+            Vector3d localFirst = pose.transformPositionInverse(first, new Vector3d());
+            Vector3d localLast = pose.transformPositionInverse(last, new Vector3d());
+            if (pushOut(level, local, BlockPos.containing(localFirst.x, localFirst.y, localFirst.z),
+                    BlockPos.containing(localLast.x, localLast.y, localLast.z))) {
+                pose.transformPosition(local, p);
+                moved = true;
+            }
+        }
+        return moved;
     }
 
     /**

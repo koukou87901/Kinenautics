@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [" N ", "N N", " A "],
+  "key": {
+    "N": { "item": "minecraft:iron_nugget" },
+    "A": { "item": "create:andesite_alloy" }
+  },
+  "result": { "id": "kinenautics:rope_guide", "count": 2 }
+}

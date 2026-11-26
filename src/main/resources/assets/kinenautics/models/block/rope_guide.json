@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "ring": "create:block/industrial_iron_block"
+  },
+  "elements": [
+    { "from": [4, 4, 7], "to": [12, 6, 9],
+      "faces": { "north": {"uv": [4, 10, 12, 12], "texture": "#ring"}, "south": {"uv": [4, 10, 12, 12], "texture": "#ring"},
+        "up": {"uv": [4, 7, 12, 9], "texture": "#ring"}, "down": {"uv": [4, 7, 12, 9], "texture": "#ring"},
+        "east": {"uv": [7, 10, 9, 12], "texture": "#ring"}, "west": {"uv": [7, 10, 9, 12], "texture": "#ring"} } },
+    { "from": [4, 10, 7], "to": [12, 12, 9],
+      "faces": { "north": {"uv": [4, 4, 12, 6], "texture": "#ring"}, "south": {"uv": [4, 4, 12, 6], "texture": "#ring"},
+        "up": {"uv": [4, 7, 12, 9], "texture": "#ring"}, "down": {"uv": [4, 7, 12, 9], "texture": "#ring"},
+        "east": {"uv": [7, 4, 9, 6], "texture": "#ring"}, "west": {"uv": [7, 4, 9, 6], "texture": "#ring"} } },
+    { "from": [4, 6, 7], "to": [6, 10, 9],
+      "faces": { "north": {"uv": [10, 6, 12, 10], "texture": "#ring"}, "south": {"uv": [4, 6, 6, 10], "texture": "#ring"},
+        "east": {"uv": [7, 6, 9, 10], "texture": "#ring"}, "west": {"uv": [7, 6, 9, 10], "texture": "#ring"} } },
+    { "from": [10, 6, 7], "to": [12, 10, 9],
+      "faces": { "north": {"uv": [4, 6, 6, 10], "texture": "#ring"}, "south": {"uv": [10, 6, 12, 10], "texture": "#ring"},
+        "east": {"uv": [7, 6, 9, 10], "texture": "#ring"}, "west": {"uv": [7, 6, 9, 10], "texture": "#ring"} } },
+    { "from": [7, 0, 7], "to": [9, 4, 9],
+      "faces": { "north": {"uv": [7, 12, 9, 16], "texture": "#ring"}, "south": {"uv": [7, 12, 9, 16], "texture": "#ring"},
+        "east": {"uv": [7, 12, 9, 16], "texture": "#ring"}, "west": {"uv": [7, 12, 9, 16], "texture": "#ring"},
+        "down": {"uv": [7, 7, 9, 9], "texture": "#ring", "cullface": "down"} } }
+  ]
+}
